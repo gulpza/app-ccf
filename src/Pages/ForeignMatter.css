@@ -1,0 +1,97 @@
+/* style ของหน้า /foreign-matter ทุก class ขึ้นต้นด้วย fm- เพื่อไม่ให้กระทบหน้าอื่น */
+.fm-chart {
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.fm-chart h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.fm-chart h2 span {
+  font-weight: 400;
+  color: var(--rp-muted);
+}
+
+.fm-chart ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fm-chart li {
+  display: grid;
+  grid-template-columns: minmax(90px, 160px) minmax(0, 1fr) 100px;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 575px) {
+  .fm-chart li {
+    grid-template-columns: 96px minmax(0, 1fr) 72px;
+    gap: 0.5rem;
+  }
+}
+
+.fm-bar-label {
+  overflow-wrap: anywhere;
+}
+
+.fm-bar-track {
+  height: 14px;
+}
+
+.fm-bar {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: #d97706;
+}
+
+.fm-bar-value {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fm-bar-value small {
+  min-width: 2.5rem;
+  color: var(--rp-muted);
+  text-align: right;
+}
+
+/* คอลัมน์วันที่กว้างคงที่ เพื่อตรึงคอลัมน์ชื่อไร่ต่อจากกัน */
+.rp-table .fm-col-date {
+  width: 110px;
+  min-width: 110px;
+  max-width: 110px;
+}
+
+.rp-table th.fm-col-date,
+.rp-table td.fm-col-date {
+  border-right: 0;
+}
+
+/* จอกว้างพอจึงตรึงคอลัมน์ชื่อไร่ด้วย */
+@media (min-width: 768px) {
+  .rp-table .fm-col-farm {
+    position: sticky;
+    left: 110px;
+    z-index: 1;
+    border-right: 1px solid var(--rp-border);
+  }
+
+  .rp-table thead .fm-col-farm,
+  .rp-table tfoot .fm-col-farm {
+    z-index: 3;
+  }
+}

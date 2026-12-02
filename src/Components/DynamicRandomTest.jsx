@@ -1,6 +1,10 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
+import ReportTable from './ReportTable';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { VerifyNumber } from '../Helpper/index';
+
+// เน้นเฉพาะค่าที่พบ ที่เป็น 0 ให้จางลง
+const mark = (value) => <span className={value ? 'rp-found' : 'rp-zero'}>{value}</span>;
 
 const DynamicRandomTest = ({ data }) => {
   const chartHeight = data.length * (data.length < 10 ? 80 : 50);
@@ -70,64 +74,62 @@ const DynamicRandomTest = ({ data }) => {
   }));
 
   return (
-    <div className="container">
-      <div className="table-responsive">
-        <table className="table table-striped">
-          <thead className="thead-light">
+    <>
+      <ReportTable>
+          <thead>
             <tr>
               <th>พนักงาน</th>
-              <th>จำนวน</th>
-              <th>หนอน/แมลง</th>
-              <th>รังหนอน</th>
-              <th>รังไข่</th>
-              <th>เส้นด้าย</th>
-              <th>หญ้า</th>
-              <th>เส้นผม</th>
-              <th>เส้นขน</th>
-              <th>ขนสัตว์</th>
-              <th>พลาสติก</th>
-              <th>อื่น ๆ</th>
+              <th className="rp-num">จำนวน</th>
+              <th className="rp-num">หนอน/แมลง</th>
+              <th className="rp-num">รังหนอน</th>
+              <th className="rp-num">รังไข่</th>
+              <th className="rp-num">เส้นด้าย</th>
+              <th className="rp-num">หญ้า</th>
+              <th className="rp-num">เส้นผม</th>
+              <th className="rp-num">เส้นขน</th>
+              <th className="rp-num">ขนสัตว์</th>
+              <th className="rp-num">พลาสติก</th>
+              <th className="rp-num">อื่น ๆ</th>
               <th>หมายเหตุ</th>
             </tr>
           </thead>
           <tbody>
             {tableData.map((row, index) => (
               <tr key={index}>
-                <td style={{ textAlign: 'left' }}>{row.employeeName}</td>
-                <td>{row.quantity}</td>
-                <td>{row.insect}</td>
-                <td>{row.wormNest}</td>
-                <td>{row.ovary}</td>
-                <td>{row.yarn}</td>
-                <td>{row.grass}</td>
-                <td>{row.hair}</td>
-                <td>{row.lineHair}</td>
-                <td>{row.wool}</td>
-                <td>{row.plastic}</td>
-                <td>{row.other}</td>
-                <td style={{ textAlign: 'left' }}>{row.note}</td>
+                <td>{row.employeeName}</td>
+                <td className="rp-num">{row.quantity}</td>
+                <td className="rp-num">{mark(row.insect)}</td>
+                <td className="rp-num">{mark(row.wormNest)}</td>
+                <td className="rp-num">{mark(row.ovary)}</td>
+                <td className="rp-num">{mark(row.yarn)}</td>
+                <td className="rp-num">{mark(row.grass)}</td>
+                <td className="rp-num">{mark(row.hair)}</td>
+                <td className="rp-num">{mark(row.lineHair)}</td>
+                <td className="rp-num">{mark(row.wool)}</td>
+                <td className="rp-num">{mark(row.plastic)}</td>
+                <td className="rp-num">{mark(row.other)}</td>
+                <td>{row.note}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
               <th>รวม</th>
-              <th>{totals.quantity.toFixed(2)}</th>
-              <th>{totals.insect.toFixed(2)}</th>
-              <th>{totals.wormNest.toFixed(2)}</th>
-              <th>{totals.ovary.toFixed(2)}</th>
-              <th>{totals.yarn.toFixed(2)}</th>
-              <th>{totals.grass.toFixed(2)}</th>
-              <th>{totals.hair.toFixed(2)}</th>
-              <th>{totals.lineHair.toFixed(2)}</th>
-              <th>{totals.wool.toFixed(2)}</th>
-              <th>{totals.plastic.toFixed(2)}</th>
-              <th>{totals.other.toFixed(2)}</th>
+              <th className="rp-num">{totals.quantity.toFixed(2)}</th>
+              <th className="rp-num">{totals.insect.toFixed(2)}</th>
+              <th className="rp-num">{totals.wormNest.toFixed(2)}</th>
+              <th className="rp-num">{totals.ovary.toFixed(2)}</th>
+              <th className="rp-num">{totals.yarn.toFixed(2)}</th>
+              <th className="rp-num">{totals.grass.toFixed(2)}</th>
+              <th className="rp-num">{totals.hair.toFixed(2)}</th>
+              <th className="rp-num">{totals.lineHair.toFixed(2)}</th>
+              <th className="rp-num">{totals.wool.toFixed(2)}</th>
+              <th className="rp-num">{totals.plastic.toFixed(2)}</th>
+              <th className="rp-num">{totals.other.toFixed(2)}</th>
               <th></th>
             </tr>
           </tfoot>
-        </table>
-      </div>
+        </ReportTable>
 
       <div className="chart-container mt-4">
         <ResponsiveContainer width="100%" height={chartHeight}>
@@ -163,7 +165,7 @@ const DynamicRandomTest = ({ data }) => {
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </div>
+    </>
   );
 };
 

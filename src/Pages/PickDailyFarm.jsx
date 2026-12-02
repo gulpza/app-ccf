@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { Modal, Spinner } from 'react-bootstrap';
 import DynamicTable from '../Components/DynamicFarm';
-import Enum from '../Helpper/Enum';
+import ReportHeader from '../Components/ReportHeader';
+import ReportFilter from '../Components/ReportFilter';
+import ReportResult from '../Components/ReportResult';
 
 function formatDate(date) {
   const year = date.getFullYear();
@@ -18,6 +19,8 @@ function PickDailyFarm() {
   const [startDate, setStartDate] = useState(formatDate(new Date())); // Start date default to today
   const [endDate, setEndDate] = useState(formatDate(new Date())); // End date default to today
   const [loading, setLoading] = useState(false); // State variable for loading indicator
+  const [searched, setSearched] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const apiKey = import.meta.env.VITE_SHEET_PICK_API_KEY;
 
   // Fetch employee data when the component mounts
@@ -27,6 +30,7 @@ function PickDailyFarm() {
   // Function to handle filtering
   const handleFilter = () => {
     setLoading(true); // Set loading state to true before fetching data
+    setErrorMessage('');
 
     // Construct the API URL with parameters
     let params = "?action=pickrecord";
@@ -34,18 +38,22 @@ function PickDailyFarm() {
     params += `&endDate=${encodeURIComponent(endDate.trim())}`;
   
     // Make a fetch request to the API
-    fetch(`${apiKey}${params}`)
-      .then(response => response.json())
+    axios.get(`${apiKey}${params}`)
+      .then((response) => response.data)
       .then(data => {
         
         data = data.filter(item => {
           return item['ผักก้าน'] == true && item['Price'] > 0;
         });
        setFilteredData(data);
+       setSearched(true);
 
       })
       .catch(error => {
         console.error('Error fetching data:', error);
+        setFilteredData([]);
+        setSearched(false);
+        setErrorMessage('โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
       })
       .finally(() => {
         setLoading(false); // Set loading state to false after fetching data
@@ -54,55 +62,35 @@ function PickDailyFarm() {
 
   // Function to handle form reset
   const handleReset = () => {
-    setFilterDate(formatDate(new Date()));
+    setStartDate(formatDate(new Date()));
+    setEndDate(formatDate(new Date()));
     setFilteredData([]);
+    setSearched(false);
+    setErrorMessage('');
   };
 
   return (
-    <div className="container mt-4">
-    <div className="d-flex justify-content-center">
-        <Link to="/home" className="d-inline-block">
-          <img src={Enum.URL_LOGO} alt="Company Logo" className="img-fluid" style={{ maxWidth: '150px' }} />
-        </Link>
-      </div>
-       <h2 className="text-center">จำนวนการเด็ดแต่ละวัน</h2>
-      <div className="mb-6">
-        <label htmlFor="startDate" className="form-label mt-3 me-3">วันที่เด็ดเริ่ม:</label>
-<input
-  type="date"
-  id="startDate"
-  className="form-control me-3"
-  value={startDate}
-  onChange={(e) => setStartDate(e.target.value)}
-/>
-<label htmlFor="endDate" className="form-label mt-3 me-3">สิ้นสุด:</label>
-<input
-  type="date"
-  id="endDate"
-  className="form-control me-3"
-  value={endDate}
-  onChange={(e) => setEndDate(e.target.value)}
-/>
-        <button
-          className="btn btn-primary mt-3 mb-3 btn-lg btn-block me-3"
-          onClick={handleFilter}
-          disabled={!startDate || !endDate}
-        >
-          ค้นหา
-        </button>
-        <button className="btn btn-secondary mt-3 mb-3 ml-3 btn-lg btn-block" onClick={handleReset}>รีเซ็ต</button>
-      </div>
-      <Modal show={loading} centered>
-        <Modal.Body className="text-center">
-          <Spinner animation="border" role="status">
-            <span className="sr-only"></span>
-          </Spinner>
-          <p>Loading...</p>
-        </Modal.Body>
-      </Modal>
+    <div className="rp-body">
+      <ReportHeader title="จำนวนการเด็ดแต่ละวัน" />
+      <ReportFilter
+        startDate={startDate}
+        setStartDate={setStartDate}
+        startLabel="วันที่เด็ดเริ่ม"
+        endDate={endDate}
+        setEndDate={setEndDate}
+        onSearch={handleFilter}
+        onReset={handleReset}
+        loading={loading}
+      />
 
-      <DynamicTable data={filteredData} />
-     
+      <ReportResult
+        loading={loading}
+        errorMessage={errorMessage}
+        searched={searched}
+        isEmpty={filteredData.length === 0}
+      >
+        <DynamicTable data={filteredData} />
+      </ReportResult>
     </div>
   );
 }

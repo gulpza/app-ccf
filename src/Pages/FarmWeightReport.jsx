@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import axios from 'axios';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { Modal, Spinner } from 'react-bootstrap';
 import moment from 'moment';
-import Enum from '../Helpper/Enum';
+import ReportHeader from '../Components/ReportHeader';
+import ReportFilter from '../Components/ReportFilter';
+import ReportSelect from '../Components/ReportSelect';
+import ReportResult from '../Components/ReportResult';
+import ReportTable from '../Components/ReportTable';
 
 function formatDate(date) {
   const year = date.getFullYear();
@@ -16,8 +19,6 @@ function formatDate(date) {
 function FarmWeightReport() {
   const [filteredData, setFilteredData] = useState([]);
   const [farmName, setFarmName] = useState('');
-  const [inputRawmat, setInputRawmat] = useState([]);
-  const [fg, setFg] = useState([]);
   const [farms, setFarms] = useState([]);
   const [vegTypeCode, setVegTypeCode] = useState('');
   const [vegTypes, setVegTypes] = useState([]);
@@ -26,6 +27,9 @@ function FarmWeightReport() {
   const [startDate, setStartDate] = useState(formatDate(new Date())); // Start date default to today
   const [endDate, setEndDate] = useState(formatDate(new Date())); // End date default to today
   const [loading, setLoading] = useState(false); // State variable for loading indicator
+  const [searched, setSearched] = useState(false);
+  const [masterLoading, setMasterLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState('');
   const apiKeyPick = import.meta.env.VITE_SHEET_FARM_LINEOA_API_KEY;
 
   useEffect(() => {
@@ -33,22 +37,14 @@ function FarmWeightReport() {
   }, []);
 
   const handleInitialLoad = () => {
-    setLoading(true);
+    // แต่ละ handler จัดการ error ของตัวเองแล้ว
     Promise.all([handleFarm(), handleVegType(), handleOrderPlan()])
-      .then(() => {
-        setLoading(false);
-        // setInitialLoad(false);
-      })
-      .catch((error) => {
-        console.error('Error fetching farm and vegType data:', error);
-        setLoading(false);
-        // setInitialLoad(false);
-      });
+      .finally(() => setMasterLoading(false));
   };
 
   const handleFarm = () => {
-    return fetch(`${apiKeyPick}?action=farm`)
-      .then((response) => response.json())
+    return axios.get(`${apiKeyPick}?action=farm`)
+      .then((response) => response.data)
       .then((data) => {
         setFarms(data);
       })
@@ -58,8 +54,8 @@ function FarmWeightReport() {
   };
 
   const handleVegType = () => {
-    return fetch(`${apiKeyPick}?action=vegType`)
-      .then((response) => response.json())
+    return axios.get(`${apiKeyPick}?action=vegType`)
+      .then((response) => response.data)
       .then((data) => {
         setVegTypes(data);
       })
@@ -69,8 +65,8 @@ function FarmWeightReport() {
   };
 
     const handleOrderPlan = () => {
-    return fetch(`${apiKeyPick}?action=order-plan`)
-      .then((response) => response.json())
+    return axios.get(`${apiKeyPick}?action=order-plan`)
+      .then((response) => response.data)
       .then((data) => {
         setOrderPlans(data);
       })
@@ -86,12 +82,8 @@ function FarmWeightReport() {
     params += `&farmName=${encodeURIComponent(farmName.trim().toUpperCase())}`;
     params += `&typeName=${encodeURIComponent(vegTypeCode.trim().toUpperCase())}`;
     params += `&remark=${encodeURIComponent(remark.trim().toUpperCase())}`;    
-    return fetch(`${apiKeyPick}${params}`)
-      .then((response) => response.json())
-      .then((data) => {
-        setInputRawmat(data);
-        return data;
-      })
+    return axios.get(`${apiKeyPick}${params}`)
+      .then((response) => response.data)
       .catch((error) => {
         console.error('Error fetching farm data:', error);
       });
@@ -100,6 +92,7 @@ function FarmWeightReport() {
 
   const handleFilter = async () => {
     setLoading(true);
+    setErrorMessage('');
 
     try {
       let result = await handleFarmWeightReport();
@@ -137,10 +130,14 @@ function FarmWeightReport() {
       });
 
       setFilteredData(sortedData);
+      setSearched(true);
       setLoading(false);
 
     } catch (error) {
       console.error('Error fetching data:', error);
+      setFilteredData([]);
+      setSearched(false);
+      setErrorMessage('โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
       setLoading(false);
     }
   };
@@ -151,132 +148,97 @@ function FarmWeightReport() {
     setEndDate(formatDate(new Date()));
     setFarmName('');
     setVegTypeCode('');
-    setOrderPlanCode('');
+    setRemark('ส่งโรงงาน');
     setFilteredData([]);
+    setSearched(false);
+    setErrorMessage('');
   };
 
   return (
-    <div className="container mt-4">
-      <div className="d-flex justify-content-center">
-        <Link to="/home" className="d-inline-block">
-          <img src={Enum.URL_LOGO} alt="Company Logo" className="img-fluid" style={{ maxWidth: '150px' }} />
-        </Link>
-      </div>
-      <h2 className="text-center">รายงานการจัดส่งผักจากไร่</h2>
-      <div className="mb-6">
-        <label htmlFor="startDate" className="form-label mt-3 me-3">วันที่เริ่ม:</label>
-        <input
-          type="date"
-          id="startDate"
-          className="form-control me-3"
-          value={startDate}
-          onChange={(e) => setStartDate(e.target.value)}
-        />
-        <label htmlFor="endDate" className="form-label mt-3 me-3">สิ้นสุด:</label>
-        <input
-          type="date"
-          id="endDate"
-          className="form-control me-3"
-          value={endDate}
-          onChange={(e) => setEndDate(e.target.value)}
-        />
-        <label htmlFor="farmSelect" className="form-label mt-3 me-3">ไร่:</label>
-        <select
+    <div className="rp-body">
+      <ReportHeader title="รายงานการจัดส่งผักจากไร่" />
+      <ReportFilter
+        startDate={startDate}
+        setStartDate={setStartDate}
+        startLabel="วันที่เริ่ม"
+        endDate={endDate}
+        setEndDate={setEndDate}
+        onSearch={handleFilter}
+        onReset={handleReset}
+        loading={loading}
+      >
+        <ReportSelect
           id="farmSelect"
-          className="form-select me-3"
+          label="ไร่"
+          placeholder="ทุกไร่"
           value={farmName}
-          onChange={(e) => setFarmName(e.target.value)}
-        >
-          <option value="">เลือกไร่</option>
-          {farms.map((farm) => (
-            <option key={farm['Code']} value={farm['FarmName']}>{farm['FarmName']}</option>
-          ))}
-        </select>
-
-        <label htmlFor="vegTypeSelect" className="form-label mt-3 me-3">ประเภทผัก:</label>
-        <select
+          onChange={setFarmName}
+          loading={masterLoading}
+          options={farms.map((farm) => ({ value: farm['FarmName'], label: farm['FarmName'] }))}
+        />
+        <ReportSelect
           id="vegTypeSelect"
-          className="form-select me-3"
+          label="ประเภทผัก"
+          placeholder="ทุกประเภทผัก"
           value={vegTypeCode}
-          onChange={(e) => setVegTypeCode(e.target.value)}
-        >
-          <option value="">เลือกประเภทผัก</option>
-          {vegTypes.map((vegType) => (
-            <option key={vegType['Code']} value={vegType['TypeName']}>{vegType['TypeName']}</option>
-          ))}
-        </select>
-
-        <label htmlFor="orderPlanSelect" className="form-label mt-3 me-3">สถานที่ส่ง:</label>
-        <select
+          onChange={setVegTypeCode}
+          loading={masterLoading}
+          options={vegTypes.map((vegType) => ({ value: vegType['TypeName'], label: vegType['TypeName'] }))}
+        />
+        <ReportSelect
           id="orderPlanSelect"
-          className="form-select me-3"
+          label="สถานที่ส่ง"
+          placeholder="ทุกสถานที่ส่ง"
           value={remark}
-          onChange={(e) => setRemark(e.target.value)}
-        >
-          <option value="">เลือกสถานที่ส่ง</option>
-          {orderPlans.map((plan) => (
-            <option key={plan['ชื่อสถานที่']} value={plan['ชื่อสถานที่']}>{plan['ชื่อสถานที่']}</option>
-          ))}
-        </select>
-        <button
-          className="btn btn-primary mt-3 mb-3 btn-lg btn-block me-3"
-          onClick={handleFilter}
-          disabled={!startDate || !endDate}
-        >
-          ค้นหา
-        </button>
-        <button className="btn btn-secondary mt-3 mb-3 ml-3 btn-lg btn-block" onClick={handleReset}>รีเซ็ต</button>
-      </div>
-      <Modal show={loading} centered>
-        <Modal.Body className="text-center">
-          <Spinner animation="border" role="status">
-            <span className="sr-only"></span>
-          </Spinner>
-          <p>Loading...</p>
-        </Modal.Body>
-      </Modal>
-      <table className="table table-striped">
-        <thead className="thead-light">
-          <tr>
-            <th scope="col">วันที่สั่ง</th>
-            <th scope="col">ชื่อไร่</th>
-            <th scope="col">ประเภทผัก</th>
-            <th scope="col">แผน</th>
-            <th scope="col">ยอดชั่งหน้าสวน</th>
-            <th scope="col">ส่งจริง</th>
-            {/* <th scope="col">สถานะการส่ง</th> */}
-            <th scope="col">หมายเหตุ</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredData.length > 0 ? (
-            filteredData.map((item, index) => (
-              <tr key={index}>
-                <td>{moment(item.deliveryDate).format('DD/MM/YYYY')}</td>
-                <td>{item.farmName}</td>
-                <td>{item.typeName}</td>
-                <td>{item.plan.toFixed(2)}</td>
-                <td>{item.farmWeight > 0 ? item.farmWeight.toFixed(2) : '-'}</td>
-                <td>{item.actualDelivery > 0 ? item.actualDelivery.toFixed(2) : '-'}</td>
-                {/* <td>
-                  <span className={`badge ${
-                    item.deliveryStatus === 'ส่งแล้ว' ? 'bg-success' : 
-                    item.deliveryStatus === 'ยกเลิก' ? 'bg-danger' : 
-                    'bg-warning'
-                  }`}>
-                    {item.deliveryStatus}
-                  </span>
-                </td> */}
-                <td>{item.remark || '-'}</td>
-              </tr>
-            ))
-          ) : (
+          onChange={setRemark}
+          loading={masterLoading}
+          options={orderPlans.map((plan) => ({ value: plan['ชื่อสถานที่'], label: plan['ชื่อสถานที่'] }))}
+        />
+      </ReportFilter>
+
+      <ReportResult
+        loading={loading}
+        errorMessage={errorMessage}
+        searched={searched}
+        isEmpty={filteredData.length === 0}
+      >
+        <ReportTable>
+          <thead>
             <tr>
-              <td colSpan="9" className="text-center">No data available</td>
+              <th scope="col">วันที่สั่ง</th>
+              <th scope="col">ชื่อไร่</th>
+              <th scope="col">ประเภทผัก</th>
+              <th scope="col" className="rp-num">แผน</th>
+              <th scope="col" className="rp-num">ยอดชั่งหน้าสวน</th>
+              <th scope="col" className="rp-num">ส่งจริง</th>
+              {/* <th scope="col">สถานะการส่ง</th> */}
+              <th scope="col">หมายเหตุ</th>
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {filteredData.map((item, index) => (
+                <tr key={index}>
+                  <td>{moment(item.deliveryDate).format('DD/MM/YYYY')}</td>
+                  <td>{item.farmName}</td>
+                  <td>{item.typeName}</td>
+                  <td className="rp-num">{item.plan.toFixed(2)}</td>
+                  <td className="rp-num">{item.farmWeight > 0 ? item.farmWeight.toFixed(2) : '-'}</td>
+                  <td className="rp-num">{item.actualDelivery > 0 ? item.actualDelivery.toFixed(2) : '-'}</td>
+                  {/* <td>
+                    <span className={`badge ${
+                      item.deliveryStatus === 'ส่งแล้ว' ? 'bg-success' : 
+                      item.deliveryStatus === 'ยกเลิก' ? 'bg-danger' : 
+                      'bg-warning'
+                    }`}>
+                      {item.deliveryStatus}
+                    </span>
+                  </td> */}
+                  <td>{item.remark || '-'}</td>
+                </tr>
+              ))}
+          </tbody>
+        </ReportTable>
+      </ReportResult>
     </div>
   );
 }

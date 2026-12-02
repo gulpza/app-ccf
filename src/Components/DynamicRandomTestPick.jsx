@@ -1,7 +1,10 @@
-import React from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import ReportTable from './ReportTable';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import moment from 'moment';
+
+// เน้นเฉพาะค่าที่พบ ที่เป็น 0 ให้จางลง
+const mark = (value) => <span className={value ? 'rp-found' : 'rp-zero'}>{value}</span>;
 
 const DynamicRandomTestPick = ({ data }) => {
   const chartHeight = data.length * (data.length < 10 ? 80 : 50);
@@ -65,48 +68,44 @@ const DynamicRandomTestPick = ({ data }) => {
 
 
   return (
-    <div className="container">
-      <div className="table-responsive">
-        <table className="table table-striped">
-          <thead className="thead-light">
+    <>
+      <ReportTable>
+          <thead>
             <tr>
               <th>พนักงาน</th>
               <th>วันที่สุ่ม</th>
-              <th>เป็นช่อ</th>
-              <th>ก้านยาว</th>
-              <th>ใบขาด</th>
-              <th>ติดตอก</th>
-              <th>อื่น ๆ</th>
+              <th className="rp-num">เป็นช่อ</th>
+              <th className="rp-num">ก้านยาว</th>
+              <th className="rp-num">ใบขาด</th>
+              <th className="rp-num">ติดตอก</th>
+              <th className="rp-num">อื่น ๆ</th>
             </tr>
           </thead>
           <tbody>
             {tableData.map((row, index) => (
               <tr key={index}>
-                <td style={{ textAlign: 'left' }}>{row.employeeName}</td>
+                <td>{row.employeeName}</td>
                 <td>{row.randomDate}</td>
-                <td>{row.cluster}</td>
-                <td>{row.longStemmed}</td>
-                <td>{row.tornLeaves}</td>
-                <td>{row.stickTok}</td>
-                <td>{row.other}</td>
-                <td style={{ textAlign: 'left' }}>{row.note}</td>
+                <td className="rp-num">{mark(row.cluster)}</td>
+                <td className="rp-num">{mark(row.longStemmed)}</td>
+                <td className="rp-num">{mark(row.tornLeaves)}</td>
+                <td className="rp-num">{mark(row.stickTok)}</td>
+                <td className="rp-num">{mark(row.other)}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
-              <th></th>
               <th>รวม</th>
-              <th>{totals.cluster}</th>
-              <th>{totals.longStemmed}</th>
-              <th>{totals.tornLeaves}</th>
-              <th>{totals.stickTok}</th>
-              <th>{totals.other}</th>
               <th></th>
+              <th className="rp-num">{totals.cluster}</th>
+              <th className="rp-num">{totals.longStemmed}</th>
+              <th className="rp-num">{totals.tornLeaves}</th>
+              <th className="rp-num">{totals.stickTok}</th>
+              <th className="rp-num">{totals.other}</th>
             </tr>
           </tfoot>
-        </table>
-      </div>
+        </ReportTable>
 
       <div className="chart-container mt-4">
         <ResponsiveContainer width="100%" height={chartHeight}>
@@ -135,7 +134,7 @@ const DynamicRandomTestPick = ({ data }) => {
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </div>
+    </>
   );
 };
 

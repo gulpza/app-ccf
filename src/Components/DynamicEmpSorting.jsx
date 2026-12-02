@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from 'recharts';
-import { Checkbox } from 'antd';
+import ReportTable from './ReportTable';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 const pivotData = (data) => {
   const pivot = {};
@@ -30,32 +29,8 @@ const pivotData = (data) => {
   return { pivot, shifts: allShifts, employees: allEmployees, totals };
 };
 
-const CustomYAxisTick = ({ x, y, payload, onClick }) => {
-  return (
-    <g transform={`translate(${x},${y})`}>
-      <text
-        x={0}
-        y={0}
-        dy={16}
-        textAnchor="end"
-        fill="#666"
-        onClick={() => onClick(payload.value)}
-        style={{ cursor: 'pointer' }}
-      >
-        {payload.value}
-      </text>
-    </g>
-  );
-};
-
 const DynamicEmpSorting = ({ data }) => {
   const { pivot, shifts, employees, totals } = pivotData(data);
-  const [visibleShifts, setVisibleShifts] = useState(shifts.reduce((acc, shift) => ({ ...acc, [shift]: true }), {}));
-
-  const handleCheckboxChange = (shift) => {
-    setVisibleShifts(prevState => ({ ...prevState, [shift]: !prevState[shift] }));
-  };
-
   // Define a color palette for shifts
   const shiftColors = ['#8884d8', '#82ca9d', '#ffc658', '#ff7300', '#ff85c0', '#0088FE', '#00C49F', '#FFBB28'];
 
@@ -69,16 +44,15 @@ const DynamicEmpSorting = ({ data }) => {
   });
 
   return (
-    <div className="container">
-      <div className="table-responsive">
-        <table className="table table-striped">
-          <thead className="thead-light">
+    <>
+      <ReportTable>
+          <thead>
             <tr>
               <th>พนักงาน / เบรค</th>
               {shifts.map(shift => (
-                <th key={shift}>{shift}</th>
+                <th key={shift} className="rp-num">{shift}</th>
               ))}
-              <th>รวม</th>
+              <th className="rp-num">รวม</th>
             </tr>
           </thead>
           <tbody>
@@ -86,9 +60,9 @@ const DynamicEmpSorting = ({ data }) => {
               <tr key={emp}>
                 <td>{emp}</td>
                 {shifts.map(shift => (
-                  <td key={shift}>{pivot[emp][shift].toFixed(2)}</td>
+                  <td key={shift} className="rp-num">{pivot[emp][shift].toFixed(2)}</td>
                 ))}
-                <td>{pivot[emp].total.toFixed(2)}</td>
+                <td className="rp-num">{pivot[emp].total.toFixed(2)}</td>
               </tr>
             ))}
           </tbody>
@@ -96,13 +70,12 @@ const DynamicEmpSorting = ({ data }) => {
             <tr>
               <th>รวม</th>
               {shifts.map(shift => (
-                <th key={shift}>{totals[shift].toFixed(2)}</th>
+                <th key={shift} className="rp-num">{totals[shift].toFixed(2)}</th>
               ))}
-              <th>{totals.total.toFixed(2)}</th>
+              <th className="rp-num">{totals.total.toFixed(2)}</th>
             </tr>
           </tfoot>
-        </table>
-      </div>
+        </ReportTable>
 
 
 
@@ -127,20 +100,8 @@ const DynamicEmpSorting = ({ data }) => {
             )
           ))}
         </BarChart>
-        {/* <div className="checkbox-container">
-          <span> เบรค</span>
-        {shifts.map(shift => (
-          <Checkbox
-            key={shift}
-            checked={visibleShifts[shift]}
-            onChange={() => handleCheckboxChange(shift)}
-          >
-            {shift}
-          </Checkbox>
-        ))}
-      </div> */}
       </ResponsiveContainer>
-    </div>
+    </>
   );
 };
 

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import axios from 'axios';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import TableDashboardProductionPlan from '../Components/Tables/TableDashboardProductionPlan';
 import Enum from '../Helpper/Enum';
@@ -75,8 +76,8 @@ function DashboardProductionPlan() {
         `&startDate=${encodeURIComponent(start)}` +
         `&endDate=${encodeURIComponent(end)}`;
 
-      const orderPlanResponse = await fetch(`${apiKey}${paramsOrderPlan}`);
-      const orderPlanData = await orderPlanResponse.json();
+      const orderPlanResponse = await axios.get(`${apiKey}${paramsOrderPlan}`);
+      const orderPlanData = orderPlanResponse.data;
 
       // ดึงข้อมูล fg
       const paramsFg =
@@ -84,8 +85,8 @@ function DashboardProductionPlan() {
         `&startDate=${encodeURIComponent(start)}` +
         `&endDate=${encodeURIComponent(end)}`;
 
-      const fgResponse = await fetch(`${apiKey}${paramsFg}`);
-      const fgData = await fgResponse.json();
+      const fgResponse = await axios.get(`${apiKey}${paramsFg}`);
+      const fgData = fgResponse.data;
 
       // Sum และ group by GenOrderId จากข้อมูล fg
       const fgSummary = {};

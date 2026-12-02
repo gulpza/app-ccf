@@ -1,5 +1,5 @@
-import React from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import ReportTable from './ReportTable';
 
 const pivotData = (data) => {
   const pivot = {};
@@ -24,7 +24,6 @@ const pivotData = (data) => {
   data.forEach(item => {
     const employee = `[${item['รหัสพนักงาน']}] ${item['ชื่อพนักงาน']} ${item['นามสกุล']}`;
     const price = item['Price'];
-    const category = item['ประเภทผัก'];
     const weight = item['น้ำหนัก'];
 
     if (pivot[employee][price] === undefined) {
@@ -54,16 +53,15 @@ const DynamicMemberPrice = ({ data }) => {
   const grandTotal = priceTotals.reduce((sum, total) => sum + parseFloat(total), 0).toFixed(2);
 
   return (
-    <div className="container">
-       <div className="table-responsive">
-      <table className="table table-striped">
-        <thead className="thead-light">
+    <>
+       <ReportTable>
+        <thead>
           <tr>
             <th>พนักงาน/ราคา</th>
             {prices.map(price => (
-              <th key={price}>{priceToCategory[price]}</th>
+              <th key={price} className="rp-num">{priceToCategory[price]}</th>
             ))}
-            <th className="border-left">รวม</th>
+            <th className="rp-num">รวม</th>
           </tr>
         </thead>
         <tbody>
@@ -71,9 +69,9 @@ const DynamicMemberPrice = ({ data }) => {
             <tr key={employee}>
               <td>{employee}</td>
               {prices.map(price => (
-                <td key={price}>{pivot[employee][price].toFixed(2)}</td>
+                <td key={price} className="rp-num">{pivot[employee][price].toFixed(2)}</td>
               ))}
-              <td className="border-left"><strong>{employeeTotals[employeeIndex]}</strong></td>
+              <td className="rp-num"><strong>{employeeTotals[employeeIndex]}</strong></td>
             </tr>
           ))}
         </tbody>
@@ -81,14 +79,13 @@ const DynamicMemberPrice = ({ data }) => {
           <tr>
             <td><strong>รวม</strong></td>
             {priceTotals.map((total, index) => (
-              <td key={prices[index]}><strong>{total}</strong></td>
+              <td key={prices[index]} className="rp-num"><strong>{total}</strong></td>
             ))}
-            <td className="border-left"><strong>{grandTotal}</strong></td>
+            <td className="rp-num"><strong>{grandTotal}</strong></td>
           </tr>
         </tfoot>
-      </table>
-      </div>
-    </div>
+      </ReportTable>
+    </>
   );
 };
 

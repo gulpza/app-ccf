@@ -1,4 +1,4 @@
-import { HashRouter as Router, Route, Routes, Link } from 'react-router-dom';
+import { HashRouter as Router, Route, Routes } from 'react-router-dom';
 import './App.css';
 import Home from './Pages/Home';
 import PickDailyMemberRecord from './Pages/PickDailyMemberRecord';
@@ -13,6 +13,7 @@ import RandomTest from './Pages/RandomTest';
 import RandomTestPick from './Pages/RandomTestPick';
 import Ranking from './Pages/Ranking';
 import Yield from './Pages/Yield';
+import ForeignMatter from './Pages/ForeignMatter';
 import DashboardPickDailyMemberPrice from './Pages/DashboardPickDailyMemberPrice';
 import DashboardProductionProcessStatus from './Pages/DashboardProductionProcessStatus';
 import DashboardProductionPlan from './Pages/DashboardProductionPlan';
@@ -43,6 +44,7 @@ function App() {
           <Route path="/random-test-pick" element={<RandomTestPick />} />
           <Route path="/ranking" element={<Ranking />} />
           <Route path="/yield" element={<Yield />} />
+          <Route path="/foreign-matter" element={<ForeignMatter />} />
           <Route path="/dashboard-pick-daily-member-price" element={<DashboardPickDailyMemberPrice />} />
           <Route path="/dashboard-production-process-status" element={<DashboardProductionProcessStatus />} />
           <Route path="/dashboard-production-plan" element={<DashboardProductionPlan />} />

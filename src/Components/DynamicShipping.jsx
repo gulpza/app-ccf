@@ -1,5 +1,5 @@
-import React from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import ReportTable from './ReportTable';
 
 const pivotData = (data) => {
   const pivot = {};
@@ -42,16 +42,15 @@ const DynamicShipping = ({ data }) => {
   );
 
   return (
-    <div className="container">
-       <div className="table-responsive">
-      <table className="table table-striped">
-        <thead className="thead-light">
+    <>
+       <ReportTable>
+        <thead>
           <tr>
             <th>ประเภทผัก / สถานที่ส่ง</th>
             {shippings.map(shipping => (
-              <th key={shipping}>{shipping}</th>
+              <th key={shipping} className="rp-num">{shipping}</th>
             ))}
-            <th className="border-left">รวม</th>
+            <th className="rp-num">รวม</th>
           </tr>
         </thead>
         <tbody>
@@ -59,9 +58,9 @@ const DynamicShipping = ({ data }) => {
             <tr key={vegType}>
               <td>{vegType}</td>
               {shippings.map(shipping => (
-                <td key={shipping}>{pivot[vegType][shipping].toFixed(2)}</td>
+                <td key={shipping} className="rp-num">{pivot[vegType][shipping].toFixed(2)}</td>
               ))}
-              <td className="border-left"><strong>{vegTypeTotals[vegTypeIndex]}</strong></td>
+              <td className="rp-num"><strong>{vegTypeTotals[vegTypeIndex]}</strong></td>
             </tr>
           ))}
         </tbody>
@@ -69,14 +68,13 @@ const DynamicShipping = ({ data }) => {
           <tr>
             <td><strong>รวม</strong></td>
             {shippingTotals.map((total, index) => (
-              <td key={shippings[index]}><strong>{total}</strong></td>
+              <td key={shippings[index]} className="rp-num"><strong>{total}</strong></td>
             ))}
-            <td className="border-left"><strong>{shippingTotals.reduce((sum, total) => sum + parseFloat(total), 0).toFixed(2)}</strong></td>
+            <td className="rp-num"><strong>{shippingTotals.reduce((sum, total) => sum + parseFloat(total), 0).toFixed(2)}</strong></td>
           </tr>
         </tfoot>
-      </table>
-      </div>
-    </div>
+      </ReportTable>
+    </>
   );
 };
 

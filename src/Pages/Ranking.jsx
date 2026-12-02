@@ -1,8 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { Modal, Spinner } from 'react-bootstrap';
-import Enum from '../Helpper/Enum';
+import ReportHeader from '../Components/ReportHeader';
+import ReportFilter from '../Components/ReportFilter';
+import ReportSelect from '../Components/ReportSelect';
+import ReportResult from '../Components/ReportResult';
+import ReportTable from '../Components/ReportTable';
 
 function formatDate(date) {
   const year = date.getFullYear();
@@ -19,6 +22,9 @@ function Ranking() {
   const [startDate, setStartDate] = useState(formatDate(new Date())); // Start date default to today
   const [endDate, setEndDate] = useState(formatDate(new Date())); // End date default to today
   const [loading, setLoading] = useState(false); // State variable for loading indicator
+  const [searched, setSearched] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [masterLoading, setMasterLoading] = useState(true);
   const apiKey = import.meta.env.VITE_SHEET_PICK_API_KEY;
 
   // Fetch employee data when the component mounts
@@ -27,15 +33,14 @@ function Ranking() {
   }, []);
 
   const handleDepartment = async () => { 
-    setLoading(true);
     try {
-      const response = await fetch(`${apiKey}?action=department`);
-      const data = await response.json();
+      const response = await axios.get(`${apiKey}?action=department`);
+      const data = response.data;
       setDepartment(data);
     } catch (error) {
       console.error('Error fetching employee data:', error);
     } finally {
-      setLoading(false);
+      setMasterLoading(false);
     }
   };
 
@@ -45,8 +50,8 @@ const handleDataScore = async () => {
     params += `&startDate=${encodeURIComponent(startDate.trim())}`;
     params += `&endDate=${encodeURIComponent(endDate.trim())}`;
   
-    const response = await fetch(`${apiKey}${params}`);
-    const data = await response.json();
+    const response = await axios.get(`${apiKey}${params}`);
+    const data = response.data;
     return data; // Return the fetched data
   };
   
@@ -55,8 +60,8 @@ const handleDataScore = async () => {
     params += `&startDate=${encodeURIComponent(startDate.trim())}`;
     params += `&endDate=${encodeURIComponent(endDate.trim())}`;
   
-    const response = await fetch(`${apiKey}${params}`);
-    const data = await response.json();
+    const response = await axios.get(`${apiKey}${params}`);
+    const data = response.data;
     return data; // Return the fetched data
   };
   
@@ -65,8 +70,8 @@ const handleDataScore = async () => {
     params += `&startDate=${encodeURIComponent(startDate.trim())}`;
     params += `&endDate=${encodeURIComponent(endDate.trim())}`;
   
-    const response = await fetch(`${apiKey}${params}`);
-    const data = await response.json();
+    const response = await axios.get(`${apiKey}${params}`);
+    const data = response.data;
     // setDataRandomTestPick(data);
     return data; // Return the fetched data
   };
@@ -76,8 +81,8 @@ const handleDataScore = async () => {
     params += `&startDate=${encodeURIComponent(startDate.trim())}`;
     params += `&endDate=${encodeURIComponent(endDate.trim())}`;
   
-    const response = await fetch(`${apiKey}${params}`);
-    const data = await response.json();
+    const response = await axios.get(`${apiKey}${params}`);
+    const data = response.data;
     // setDataHairRolling(data);
     return data; // Return the fetched data
   };
@@ -85,6 +90,7 @@ const handleDataScore = async () => {
   // Function to handle filtering
   const handleFilter = async () => {
     setLoading(true); // Set loading state to true before fetching data
+    setErrorMessage('');
 
     try {
         let [scoreData, randomTestData, randomTestPickData, hairRollingData] = await Promise.all([
@@ -146,7 +152,13 @@ const handleDataScore = async () => {
             const result = groupedData.sort((a, b) => b.point - a.point);
         
             setFilteredData(result);
+            setSearched(true);
          
+    } catch (error) {
+      console.error('Error fetching data:', error);
+      setFilteredData([]);
+      setSearched(false);
+      setErrorMessage('โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
     } finally {
       setLoading(false); // Set loading state to false after fetching data
     }
@@ -158,89 +170,59 @@ const handleDataScore = async () => {
     setStartDate(formatDate(new Date()));
     setEndDate(formatDate(new Date()));
     setFilteredData([]);
+    setSearched(false);
+    setErrorMessage('');
   };
 
   return (
-    <div className="container mt-4">
-     <div className="d-flex justify-content-center">
-        <Link to="/home" className="d-inline-block">
-          <img src={Enum.URL_LOGO} alt="Company Logo" className="img-fluid" style={{ maxWidth: '150px' }} />
-        </Link>
-      </div>
-      <h2 className="text-center">Ranking</h2>
-      <div className="mb-6">
-        <label htmlFor="startDate" className="form-label mt-3 me-3">วันที่เริ่ม:</label>
-        <input
-          type="date"
-          id="startDate"
-          className="form-control me-3"
-          value={startDate}
-          onChange={(e) => setStartDate(e.target.value)}
-        />
-        <label htmlFor="endDate" className="form-label mt-3 me-3">สิ้นสุด:</label>
-        <input
-          type="date"
-          id="endDate"
-          className="form-control me-3"
-          value={endDate}
-          onChange={(e) => setEndDate(e.target.value)}
-        />
-        <label htmlFor="empId" className="form-label">แผนก:</label>
-        <select
-          id="empId"
-          className="form-select"
+    <div className="rp-body">
+      <ReportHeader title="Ranking" />
+      <ReportFilter
+        startDate={startDate}
+        setStartDate={setStartDate}
+        startLabel="วันที่เริ่ม"
+        endDate={endDate}
+        setEndDate={setEndDate}
+        onSearch={handleFilter}
+        onReset={handleReset}
+        loading={loading}
+      >
+        <ReportSelect
+          id="department"
+          label="แผนก"
+          placeholder="ทุกแผนก"
           value={departmentId}
-          required
-          onChange={(e) => setDepartmentId(e.target.value)}
-        >
-          <option value="">เลือกแผนก</option>
-          {departments.map((department) => (
-            <option key={department['ชื่อแผนก']} value={department['ชื่อแผนก']}>
-              {department['ชื่อแผนก']}
-            </option>
-          ))}
-        </select>
-        <button
-          className="btn btn-primary mt-3 mb-3 btn-lg btn-block me-3"
-          onClick={handleFilter}
-          disabled={!startDate || !endDate}
-        >
-          ค้นหา
-        </button>
-        <button className="btn btn-secondary mt-3 mb-3 ml-3 btn-lg btn-block" onClick={handleReset}>รีเซ็ต</button>
-      </div>
-      <Modal show={loading} centered>
-        <Modal.Body className="text-center">
-          <Spinner animation="border" role="status">
-            <span className="sr-only"></span>
-          </Spinner>
-          <p>Loading...</p>
-        </Modal.Body>
-      </Modal>
-      <table className="table table-striped">
-        <thead className="thead-light">
-          <tr>
-            <th scope="col">ชื่อพนักงาน</th>
-            <th scope="col">แผนก</th>
-            <th scope="col">คะแนนที่โดนหัก</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredData.length > 0 ? (
-            filteredData.map((item, index) => (
-              <tr key={index}>
-                 <td>{item.employee}</td>
-                <td>{item.department}</td>
-                <td>{item.point}</td>
-              </tr>
-            ))
-          ) : (
+          onChange={setDepartmentId}
+          loading={masterLoading}
+          options={departments.map((department) => ({ value: department['ชื่อแผนก'], label: department['ชื่อแผนก'] }))}
+        />
+      </ReportFilter>
+
+      <ReportResult
+        loading={loading}
+        errorMessage={errorMessage}
+        searched={searched}
+        isEmpty={filteredData.length === 0}
+      >
+        <ReportTable>
+          <thead>
             <tr>
-              <td colSpan="4" className="text-center">No data available</td>
+              <th scope="col">ชื่อพนักงาน</th>
+              <th scope="col">แผนก</th>
+              <th scope="col" className="rp-num">คะแนนที่โดนหัก</th>
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {filteredData.map((item, index) => (
+                <tr key={index}>
+                   <td>{item.employee}</td>
+                  <td>{item.department}</td>
+                  <td className="rp-num">{item.point}</td>
+                </tr>
+              ))}
+          </tbody>
+        </ReportTable>
+      </ReportResult>
     </div>
   );
 }

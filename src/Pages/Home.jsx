@@ -1,210 +1,64 @@
 import { Link } from 'react-router-dom';
 import Enum from '../Helpper/Enum';
+import './Home.css';
 
-const Home = () => {
-  return (
-    <div className="min-vh-100" style={{ background: 'linear-gradient(135deg, #f8fafc 0%, #e0e7ef 100%)' }}>
-      <div className="container py-5">
-        <div className="text-center mb-4">
-          <img src={Enum.URL_LOGO} alt="Company Logo" className="img-fluid d-block mx-auto mb-2" style={{ maxWidth: '120px' }} />
-          <h1 className="fw-bold">ระบบรายงาน</h1>
-          <p className="text-muted">เลือกรีพอร์ตที่ต้องการดูข้อมูล</p>
-        </div>
+const REPORTS = [
+  { to: '/pick-daily-member-record', icon: 'fa-clipboard-list', title: 'จำนวนการเด็ดตามพนักงาน' },
+  { to: '/pick-daily-farm', icon: 'fa-calendar-day', title: 'จำนวนการเด็ดแต่ละวัน' },
+  { to: '/pick-daily-member-price', icon: 'fa-user', title: 'จำนวนการเด็ดแต่ละคนในแต่ละวัน' },
+  { to: '/pick-daily-farm-veg', icon: 'fa-seedling', title: 'จำนวนของแต่ละไร่' },
+  { to: '/daily-shipping', icon: 'fa-truck-fast', title: 'รายการส่งสินค้าประจำวัน' },
+  { to: '/emp-sorting', icon: 'fa-chart-gantt', title: 'บันทึกพนักงานคัด' },
+  { to: '/hair-rolling', icon: 'fa-wind', title: 'Hair Rolling' },
+  { to: '/random-test', icon: 'fa-shuffle', title: 'สุ่มพนักงาน' },
+  { to: '/random-test-pick', icon: 'fa-paper-plane', title: 'สุ่มพนักงานเด็ด' },
+  { to: '/ranking', icon: 'fa-trophy', title: 'Ranking' },
+  { to: '/yield', icon: 'fa-percent', title: 'Yield' },
+  { to: '/farm-weight-report', icon: 'fa-truck', title: 'การจัดส่งผักจากไร่' },
+  { to: '/foreign-matter', icon: 'fa-magnifying-glass', title: 'สิ่งแปลกปลอม' },
+];
 
+const DASHBOARDS = [
+  { to: '/dashboard-pick-daily-member-price', icon: 'fa-money-bill-wave', title: 'รายงานคนเด็ดประจำวัน' },
+  { to: '/dashboard-production-process-status', icon: 'fa-gears', title: 'รายงานสถานะผัก' },
+  { to: '/dashboard-production-plan', icon: 'fa-calendar-check', title: 'แผนการผลิต' },
+  { to: '/dashboard-veg-daily-plan', icon: 'fa-clipboard-check', title: 'แผนผักประจำวัน' },
+];
 
+const MenuSection = ({ title, icon, variant, items }) => (
+  <section className={`home-section home-${variant}`}>
+    <h2>
+      <i className={`fa-solid ${icon}`} aria-hidden="true"></i>
+      {title}
+      <span className="home-count">{items.length}</span>
+    </h2>
+    <ul className="home-grid">
+      {items.map((item) => (
+        <li key={item.to}>
+          <Link to={item.to} className="home-card">
+            <span className="home-icon">
+              <i className={`fa-solid ${item.icon}`} aria-hidden="true"></i>
+            </span>
+            <span className="home-card-title">{item.title}</span>
+            <i className="fa-solid fa-chevron-right home-arrow" aria-hidden="true"></i>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
 
-        {/* กลุ่มรายงานทั่วไป */}
-        <div>
-          <h3 className="fw-bold mb-3 text-success">
-            <i className="fas fa-clipboard-list me-2"></i>รายงานทั่วไป
-          </h3>
-          <div className="row g-4">
-           <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-            <Link to="/pick-daily-member-record" className="text-decoration-none">
-              <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                <div className="card-body text-center">
-                  <i className="fas fa-clipboard-list fa-3x mb-3 text-success"></i>
-                  <h5 className="card-title fw-semibold">จำนวนการเด็ดตามพนักงาน</h5>
-                </div>
-              </div>
-            </Link>
-          </div>
-          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-            <Link to="/pick-daily-farm" className="text-decoration-none">
-              <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                <div className="card-body text-center">
-                  <i className="fas fa-calendar-day fa-3x mb-3 text-success"></i>
-                  <h5 className="card-title fw-semibold">จำนวนการเด็ดแต่ละวัน</h5>
-                </div>
-              </div>
-            </Link>
-          </div>
-          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-            <Link to="/pick-daily-member-price" className="text-decoration-none">
-              <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                <div className="card-body text-center">
-                  <i className="fas fa-user fa-3x mb-3 text-success"></i>
-                  <h5 className="card-title fw-semibold">จำนวนการเด็ดแต่ละคนในแต่ละวัน</h5>
-                </div>
-              </div>
-            </Link>
-          </div>
-          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-            <Link to="/pick-daily-farm-veg" className="text-decoration-none">
-              <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                <div className="card-body text-center">
-                  <i className="fa-solid fa-seedling fa-3x mb-3 text-success"></i>
-                  <h5 className="card-title fw-semibold">จำนวนของแต่ละไร่</h5>
-                </div>
-              </div>
-            </Link>
-          </div>
-          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-            <Link to="/daily-shipping" className="text-decoration-none">
-              <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                <div className="card-body text-center">
-                  <i className="fa-solid fa-truck-fast fa-3x mb-3 text-success"></i>
-                  <h5 className="card-title fw-semibold">รายการส่งสินค้าประจำวัน</h5>
-                </div>
-              </div>
-            </Link>
-          </div>
-          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-            <Link to="/emp-sorting" className="text-decoration-none">
-              <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                <div className="card-body text-center">
-                  <i className="fa-solid fa-chart-gantt fa-3x mb-3 text-success"></i>
-                  <h5 className="card-title fw-semibold">บันทึกพนักงานคัด</h5>
-                </div>
-              </div>
-            </Link>
-          </div>
-          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-            <Link to="/hair-rolling" className="text-decoration-none">
-              <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                <div className="card-body text-center">
-                  <i className="fa-solid fa-wind fa-3x mb-3 text-success"></i>
-                  <h5 className="card-title fw-semibold">Hair Rolling</h5>
-                </div>
-              </div>
-            </Link>
-          </div>
-          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-            <Link to="/random-test" className="text-decoration-none">
-              <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                <div className="card-body text-center">
-                  <i className="fa-solid fas fa-shuffle fa-3x mb-3 text-success"></i>
-                  <h5 className="card-title fw-semibold">สุ่มพนักงาน</h5>
-                </div>
-              </div>
-            </Link>
-          </div>
-          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-            <Link to="/random-test-pick" className="text-decoration-none">
-              <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                <div className="card-body text-center">
-                  <i className="fa-solid fas fa-paper-plane fa-3x mb-3 text-success"></i>
-                  <h5 className="card-title fw-semibold">สุ่มพนักงานเด็ด</h5>
-                </div>
-              </div>
-            </Link>
-          </div>
-          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-            <Link to="/ranking" className="text-decoration-none">
-              <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                <div className="card-body text-center">
-                  <i className="fa-solid fas fa-trophy fa-3x mb-3 text-success"></i>
-                  <h5 className="card-title fw-semibold">Ranking</h5>
-                </div>
-              </div>
-            </Link>
-          </div>
-          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-            <Link to="/yield" className="text-decoration-none">
-              <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                <div className="card-body text-center">
-                  <i className="fa-solid fas fa-seedling fa-3x mb-3 text-success"></i>
-                  <h5 className="card-title fw-semibold">Yield</h5>
-                </div>
-              </div>
-            </Link>
-          </div>
-          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-            <Link to="/farm-weight-report" className="text-decoration-none">
-              <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                <div className="card-body text-center">
-                  <i className="fa-solid fas fa-truck fa-3x mb-3 text-success"></i>
-                  <h5 className="card-title fw-semibold">การจัดส่งผักจากไร่</h5>
-                </div>
-              </div>
-            </Link>
-          </div>
-        </div>
-     
-     
-      </div>
+const Home = () => (
+  <div className="home-page">
+    <header className="home-header">
+      <img src={Enum.URL_LOGO} alt="Company Logo" />
+      <h1>ระบบรายงาน</h1>
+      <p>เลือกรีพอร์ตที่ต้องการดูข้อมูล</p>
+    </header>
 
-        {/* กลุ่ม Dashboard */}
-        <div className="mb-5 mt-5">
-          <h3 className="fw-bold mb-3 text-primary">
-            <i className="fas fa-chart-line me-2"></i>Dashboard
-          </h3>
-          <div className="row g-4">
-            <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-              <Link to="/dashboard-pick-daily-member-price" className="text-decoration-none">
-                <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                  <div className="card-body text-center">
-                    <i className="fa-solid fas fa-money-bill-wave fa-3x mb-3 text-primary"></i>
-                    <h5 className="card-title fw-semibold">Dashboard <br/>รายงานคนเด็ดประจำวัน</h5>
-                  </div>
-                </div>
-              </Link>
-            </div>  
-            <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-              <Link to="/dashboard-production-process-status" className="text-decoration-none">
-                <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                  <div className="card-body text-center">
-                    <i className="fa-solid fas fa-cogs fa-3x mb-3 text-primary"></i>
-                    <h5 className="card-title fw-semibold">Dashboard <br/>รายงานสถานะผัก</h5>
-                  </div>
-                </div>
-              </Link>
-            </div>
-            <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-              <Link to="/dashboard-production-plan" className="text-decoration-none">
-                <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                  <div className="card-body text-center">
-                    <i className="fa-solid fas fa-calendar-check fa-3x mb-3 text-primary"></i>
-                    <h5 className="card-title fw-semibold">Dashboard <br/>แผนการผลิต</h5>
-                  </div>
-                </div>
-              </Link>
-            </div>
-            <div className="col-12 col-sm-6 col-md-4 col-lg-3">
-              <Link to="/dashboard-veg-daily-plan" className="text-decoration-none">
-                <div className="card h-100 shadow-sm border-0 rounded-4 hover-shadow">
-                  <div className="card-body text-center">
-                    <i className="fa-solid fas fa-clipboard-check fa-3x mb-3 text-primary"></i>
-                    <h5 className="card-title fw-semibold">Dashboard <br/>แผนผักประจำวัน</h5>
-                  </div>
-                </div>
-              </Link>
-            </div>
-          </div>
-        </div>
-
-      </div>
-      <style>
-        {`
-          .hover-shadow:hover {
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15) !important;
-            transform: translateY(-4px) scale(1.03);
-            transition: all 0.2s;
-          }
-        `}
-      </style>
-    </div>
-  );
-};
+    <MenuSection title="รายงานทั่วไป" icon="fa-clipboard-list" variant="report" items={REPORTS} />
+    <MenuSection title="Dashboard" icon="fa-chart-line" variant="dashboard" items={DASHBOARDS} />
+  </div>
+);
 
 export default Home;

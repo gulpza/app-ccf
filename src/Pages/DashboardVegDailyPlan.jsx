@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import axios from 'axios';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import TableDashboardVegDailyPlan from '../Components/Tables/TableDashboardVegDailyPlan';
 import Enum from '../Helpper/Enum';
@@ -8,6 +9,12 @@ function formatDate(date) {
   const m = (date.getMonth() + 1).toString().padStart(2, '0');
   const d = date.getDate().toString().padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+// ช่วงวันที่ที่แสดง = วันปัจจุบันวันเดียว
+function getDateRange(base) {
+  const today = formatDate(base);
+  return { start: today, end: today };
 }
 
 function DashboardVegDailyPlan() {
@@ -38,11 +45,7 @@ function DashboardVegDailyPlan() {
   useEffect(() => {
     const tick = setInterval(() => {
       const base = new Date();
-      const start = formatDate(base); // วันเริ่มต้น = วันปัจจุบัน
-      
-      const endObj = new Date(base);
-      endObj.setDate(base.getDate() + 1); // วันสิ้นสุด = วันปัจจุบัน + 1
-      const end = formatDate(endObj);
+      const { start, end } = getDateRange(base);
 
       if (start !== startDate || end !== endDate) {
         setStartDate(start);
@@ -53,14 +56,10 @@ function DashboardVegDailyPlan() {
     return () => clearInterval(tick);
   }, [startDate, endDate]);
 
-  // ดึงข้อมูลตั้งแต่วันปัจจุบันถึงวันถัดไป
+  // ดึงข้อมูลของวันปัจจุบัน
   const handleFilter = async (overrideBaseDate) => {
     const base = overrideBaseDate ? new Date(overrideBaseDate) : new Date();
-    const start = formatDate(base); // วันเริ่มต้น = วันปัจจุบัน
-    
-    const endObj = new Date(base);
-    endObj.setDate(base.getDate()); // วันสิ้นสุด = วันปัจจุบัน + 1
-    const end = formatDate(endObj);
+    const { start, end } = getDateRange(base);
 
     // sync state
     if (start !== startDate) setStartDate(start);
@@ -76,18 +75,18 @@ function DashboardVegDailyPlan() {
         `&startDate=${encodeURIComponent(start)}` +
         `&endDate=${encodeURIComponent(end)}`;
 
-      const vegDailyPlanResponse = await fetch(`${farmLineOaApiKey}${paramsVegDailyPlan}`);
-      const vegDailyPlanData = await vegDailyPlanResponse.json();
+      const vegDailyPlanResponse = await axios.get(`${farmLineOaApiKey}${paramsVegDailyPlan}`);
+      const vegDailyPlanData = vegDailyPlanResponse.data;
 
       // ดึงข้อมูล Farm
       const paramsFarm = `?action=farm`;
-      const farmResponse = await fetch(`${pickApiKey}${paramsFarm}`);
-      const farmData = await farmResponse.json();
+      const farmResponse = await axios.get(`${pickApiKey}${paramsFarm}`);
+      const farmData = farmResponse.data;
 
             // ดึงข้อมูล Veg Type
       const paramsVegType = `?action=vegType`;
-      const vegTypeResponse = await fetch(`${pickApiKey}${paramsVegType}`);
-      const vegTypeData = await vegTypeResponse.json();
+      const vegTypeResponse = await axios.get(`${pickApiKey}${paramsVegType}`);
+      const vegTypeData = vegTypeResponse.data;
 
       // สร้าง lookup object สำหรับ farmData และ vegTypeData
       const farmLookup = {};

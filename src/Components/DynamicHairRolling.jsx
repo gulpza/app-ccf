@@ -1,5 +1,5 @@
-import React from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import ReportTable from './ReportTable';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from 'recharts';
 
 const DynamicHairRolling = ({ data }) => {
@@ -28,31 +28,29 @@ const DynamicHairRolling = ({ data }) => {
   const totalSum = tableData.reduce((acc, curr) => acc + curr['จำนวนรวม'], 0);
 
   return (
-    <div className="container">
-      <div className="table-responsive">
-        <table className="table table-striped">
-          <thead className="thead-light">
+    <>
+      <ReportTable>
+          <thead>
             <tr>
               <th>พนักงาน</th>
-              <th>จำนวนรวม</th>
+              <th className="rp-num">จำนวนรวม</th>
             </tr>
           </thead>
           <tbody>
             {tableData.map((row, index) => (
               <tr key={index}>
                 <td>{row.employeeName}</td>
-                <td>{row['จำนวนรวม']}</td>
+                <td className="rp-num">{row['จำนวนรวม']}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
               <th>รวม</th>
-              <th>{totalSum}</th>
+              <th className="rp-num">{totalSum}</th>
             </tr>
           </tfoot>
-        </table>
-      </div>
+        </ReportTable>
 
       <div className="chart-container mt-4">
         <ResponsiveContainer width="100%" height={chartHeight}>
@@ -79,7 +77,7 @@ const DynamicHairRolling = ({ data }) => {
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </div>
+    </>
   );
 };
 

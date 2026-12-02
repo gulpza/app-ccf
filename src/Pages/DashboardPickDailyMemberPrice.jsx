@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import axios from 'axios';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import TableDashboardPickDailyMemberPrice from '../Components/Tables/TableDashboardPickDailyMemberPrice';
 import Enum from '../Helpper/Enum';
@@ -64,8 +65,8 @@ function DashboardPickDailyMemberPrice() {
       `&startDate=${encodeURIComponent(today)}` +
       `&endDate=${encodeURIComponent(today)}`;
 
-    fetch(`${apiKey}${params}`)
-      .then((r) => r.json())
+    axios.get(`${apiKey}${params}`)
+      .then((r) => r.data)
       .then((data) => setFilteredData(data))
       .catch((err) => console.error('Error fetching data:', err))
       .finally(() => setLoading(false));

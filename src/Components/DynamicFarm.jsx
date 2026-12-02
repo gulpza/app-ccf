@@ -1,4 +1,5 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
+import ReportTable from './ReportTable';
 import moment from 'moment';
 
 const pivotData = (data) => {
@@ -12,7 +13,6 @@ const pivotData = (data) => {
     pivot[farm] = {};
   });
 
-  var t = data.filter(e => e['Price'] < 1);
   data.forEach(item => {
     const date = moment(item['วันที่เด็ด']).format('DD/MM');
     const farm = item['ชื่อไร่'];
@@ -55,16 +55,15 @@ const DynamicFarm = ({ data }) => {
   };
 
   return (
-    <div className="container">
-      <div className="table-responsive">
-        <table className="table table-striped">
-          <thead className="thead-light">
+    <>
+      <ReportTable>
+          <thead>
             <tr>
               <th>ไร่</th>
               <th>ประเภทผัก</th>
               <th>วันที่รับผัก</th>
               {dates.map(date => (
-                <th key={date}>{date}</th>
+                <th key={date} className="rp-num">{date}</th>
               ))}
             </tr>
           </thead>
@@ -86,7 +85,7 @@ const DynamicFarm = ({ data }) => {
                 <td>{vegType}</td>
                 <td>{dateRawMat}</td>
                 {dates.map(date => (
-                  <td key={date}>
+                  <td key={date} className="rp-num">
                     {pivot[farm][dateRawMat][vegType][date]
                       ? pivot[farm][dateRawMat][vegType][date].toFixed(2)
                       : 0}
@@ -99,16 +98,16 @@ const DynamicFarm = ({ data }) => {
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={2}></td>
-              <td><strong>รวม</strong></td>
+              <th scope="row">รวม</th>
+              <td></td>
+              <td></td>
               {dates.map(date => (
-                <td key={date}><strong>{sumValues(date)}</strong></td>
+                <td key={date} className="rp-num"><strong>{sumValues(date)}</strong></td>
               ))}
             </tr>
           </tfoot>
-        </table>
-      </div>
-    </div>
+        </ReportTable>
+    </>
   );
 };
 
