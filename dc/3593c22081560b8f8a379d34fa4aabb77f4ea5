@@ -1,0 +1,34 @@
+src/App.jsx
+  s_6755e22f578b8e::t_9b66c5b18ae118 17,49
+src/Pages/Home.jsx
+  s_6755e22f578b8e::t_d35fd27baf57a4 19
+src/Pages/OrderPlan.css
+  s_6755e22f578b8e::t_3c14ab9b1ef760 1-140
+index.html
+  s_6755e22f578b8e::t_685fe489ec5e5f 5
+public/favicon.svg
+  s_6755e22f578b8e::t_e2c38030907c62 1-5
+src/Pages/OrderPlan.jsx
+  s_6755e22f578b8e::t_15e3a03c3abf15 1-352
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dc3593c22081560b8f8a379d34fa4aabb77f4ea5",
+  "prompts": {},
+  "humans": {
+    "h_6ecd1164446f64": {
+      "author": "thanes wanaprasertsak <thanes.wan@axonstech.com>"
+    }
+  },
+  "sessions": {
+    "s_6755e22f578b8e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1f634984-3a66-481c-89d2-20642860e89e",
+        "model": "unknown"
+      },
+      "human_author": "thanes wanaprasertsak <thanes.wan@axonstech.com>"
+    }
+  }
+}
