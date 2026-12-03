@@ -1,0 +1,140 @@
+/* style ของหน้า /order-plan ทุก class ขึ้นต้นด้วย op- เพื่อไม่ให้กระทบหน้าอื่น */
+.op-chart {
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.op-chart h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.op-chart h2 span {
+  font-weight: 400;
+  color: var(--rp-muted);
+}
+
+.op-chart ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.op-chart li {
+  display: grid;
+  grid-template-columns: minmax(90px, 160px) minmax(0, 1fr) 100px;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 575px) {
+  .op-chart li {
+    grid-template-columns: 96px minmax(0, 1fr) 72px;
+    gap: 0.5rem;
+  }
+}
+
+.op-bar-label {
+  overflow-wrap: anywhere;
+}
+
+.op-bar-track {
+  height: 14px;
+}
+
+.op-bar {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: #198754;
+}
+
+.op-bar-value {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.op-bar-value small {
+  min-width: 2.5rem;
+  color: var(--rp-muted);
+  text-align: right;
+}
+
+/* คอลัมน์วันที่กว้างคงที่ เพื่อตรึงคอลัมน์สถานที่ส่งต่อจากกัน */
+.rp-table .op-col-date {
+  width: 140px;
+  min-width: 140px;
+  max-width: 140px;
+}
+
+.rp-table th.op-col-date,
+.rp-table td.op-col-date {
+  border-right: 0;
+}
+
+/* จอกว้างพอจึงตรึงคอลัมน์สถานที่ส่งด้วย */
+@media (min-width: 768px) {
+  .rp-table .op-col-place {
+    position: sticky;
+    left: 140px;
+    z-index: 1;
+    border-right: 1px solid var(--rp-border);
+  }
+
+  .rp-table thead .op-col-place,
+  .rp-table tfoot .op-col-place {
+    z-index: 3;
+  }
+}
+
+.op-toggle {
+  width: 1.75rem;
+  margin-right: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rp-muted);
+}
+
+.rp-table tbody tr.op-detail td {
+  padding-left: 2.75rem;
+  background: #f8fafc;
+}
+
+.op-detail p {
+  margin: 0;
+}
+
+.op-detail-grid {
+  max-width: 520px;
+}
+
+.op-detail-grid > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 130px;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+}
+
+.op-detail-grid span {
+  white-space: normal;
+}
+
+.op-detail-head {
+  font-weight: 600;
+  border-bottom: 1px solid var(--rp-border);
+}
+
+.op-detail-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

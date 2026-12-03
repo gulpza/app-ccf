@@ -16,6 +16,7 @@ const REPORTS = [
   { to: '/yield', icon: 'fa-percent', title: 'Yield' },
   { to: '/farm-weight-report', icon: 'fa-truck', title: 'การจัดส่งผักจากไร่' },
   { to: '/foreign-matter', icon: 'fa-magnifying-glass', title: 'สิ่งแปลกปลอม' },
+  { to: '/order-plan', icon: 'fa-file-lines', title: 'รายงานการส่งสินค้า By Plant' },
 ];
 
 const DASHBOARDS = [

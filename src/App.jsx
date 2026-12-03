@@ -14,6 +14,7 @@ import RandomTestPick from './Pages/RandomTestPick';
 import Ranking from './Pages/Ranking';
 import Yield from './Pages/Yield';
 import ForeignMatter from './Pages/ForeignMatter';
+import OrderPlan from './Pages/OrderPlan';
 import DashboardPickDailyMemberPrice from './Pages/DashboardPickDailyMemberPrice';
 import DashboardProductionProcessStatus from './Pages/DashboardProductionProcessStatus';
 import DashboardProductionPlan from './Pages/DashboardProductionPlan';
@@ -45,6 +46,7 @@ function App() {
           <Route path="/ranking" element={<Ranking />} />
           <Route path="/yield" element={<Yield />} />
           <Route path="/foreign-matter" element={<ForeignMatter />} />
+          <Route path="/order-plan" element={<OrderPlan />} />
           <Route path="/dashboard-pick-daily-member-price" element={<DashboardPickDailyMemberPrice />} />
           <Route path="/dashboard-production-process-status" element={<DashboardProductionProcessStatus />} />
           <Route path="/dashboard-production-plan" element={<DashboardProductionPlan />} />
